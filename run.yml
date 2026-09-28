@@ -93,15 +93,15 @@
         - jellyseer
         - podman
 
-    - name: Bazaar podman container
+    - name: Bazarr podman container
       role: podman_systemd_container
       vars:
-        container_name: bazaar
+        container_name: bazarr
         container_image: lscr.io/linuxserver/bazarr:latest
         published_ports:
           - 6767:6767
         volumes:
-          - "{{ storage_dir }}/mediarr/bazaar:/config"
+          - "{{ storage_dir }}/mediarr/bazarr:/config"
         shared_volumes:
           - "{{ storage_dir }}/media:/mnt/media"
         env:
@@ -119,7 +119,7 @@
         network_aliases:
           - bazarr
       tags:
-        - bazaar
+        - bazarr
         - podman
 
     - name: Prowlarr podman container
