@@ -13,7 +13,11 @@
   ansible.builtin.include_tasks: firewall.yml
 - name: Include cups task
   ansible.builtin.include_tasks: cups.yml
-- name: Include podman network task
-  ansible.builtin.include_tasks: podman_network.yml
+- name: Configure Podman network
+  ansible.builtin.import_tasks: podman_network.yml
+  tags: [failover]
+- name: Configure Tailscale
+  ansible.builtin.import_tasks: tailscale.yml
+  tags: [failover]
 - name: Include network wait service
   ansible.builtin.include_tasks: network_wait_service.yml

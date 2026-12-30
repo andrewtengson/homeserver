@@ -1,0 +1,24 @@
+---
+- name: Install Tailscale
+  ansible.builtin.package:
+    name: tailscale
+    state: present
+
+- name: Keep Tailscale running across boots
+  ansible.builtin.systemd_service:
+    name: tailscaled.service
+    enabled: true
+    state: started
+
+- name: Read Tailscale preferences
+  ansible.builtin.command: tailscale debug prefs
+  register: tailscale_prefs
+  changed_when: false
+  no_log: true
+  when: not ansible_check_mode
+
+- name: Leave host DNS management to NetworkManager
+  ansible.builtin.command: tailscale set --accept-dns=false
+  when:
+    - not ansible_check_mode
+    - (tailscale_prefs.stdout | from_json).CorpDNS

@@ -1,4 +1,24 @@
-- name: Create a podman network
+---
+- name: Configure rootless media network DNS independently of the active uplink
   become: false
-  containers.podman.podman_network:
-    name: mediarr
+  vars:
+    mediarr_dns: ["1.1.1.1", "8.8.8.8"]
+    mediarr_network: "{{ podman_networks.networks | selectattr('name', 'equalto', 'mediarr') | first | default({}) }}"
+  block:
+    - name: Inspect rootless Podman networks
+      containers.podman.podman_network_info:
+      register: podman_networks
+
+    - name: Create the media network with explicit DNS upstreams
+      containers.podman.podman_network:
+        name: mediarr
+        dns: "{{ mediarr_dns }}"
+      when: not mediarr_network
+
+    - name: Add missing DNS upstreams without recreating the active network
+      ansible.builtin.command:
+        argv: [podman, network, update, --dns-add, "{{ item }}", mediarr]
+      loop: "{{ mediarr_dns }}"
+      when:
+        - mediarr_network | length > 0
+        - item not in (mediarr_network.network_dns_servers | default([]))
